@@ -11,7 +11,7 @@
     "test": "npm --prefix packages/flaglens-vscode test",
     "typecheck": "npm --prefix packages/flaglens-vscode run typecheck",
     "package": "npm --prefix packages/flaglens-vscode run package",
-    "check": "npm --prefix packages/flaglens-vscode run check --"
+    "check": "node packages/flaglens-vscode/src/cli.ts check"
   },
   "description": "FlagLens: a VS Code extension for self-hosted Flagsmith"
 }
