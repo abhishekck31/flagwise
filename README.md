@@ -72,7 +72,7 @@ Prerequisites: Docker Desktop (running), Node.js 22+, git, and VS Code 1.90+ wit
    The seed creates a `Toggle Wars` project with `Development` and `Production` environments and two flags
    (`checkout_cta_variant`, `enable_express_checkout`), and writes `apps/demo-store/.env.local`.
 
-4. **Install the extension** from [Open VSX](https://open-vsx.org/extension/Togglewars/flaglens) (Cursor, Antigravity, VSCodium) or the [latest GitHub release](https://github.com/abhishekck31/flaglens/releases/latest):
+4. **Install the extension** from [Open VSX](https://open-vsx.org/extension/Togglewars/flaglens) (search **`Togglewars.flaglens`** in Cursor, Antigravity, or VSCodium) or the [latest GitHub release](https://github.com/abhishekck31/flaglens/releases/latest):
    ```bash
    curl -LO https://github.com/abhishekck31/flaglens/releases/latest/download/flaglens-0.3.1.vsix
    code --install-extension flaglens-0.3.1.vsix
