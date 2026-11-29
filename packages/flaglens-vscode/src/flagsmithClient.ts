@@ -77,6 +77,13 @@ export interface CodeReferenceCount {
   count: number;
 }
 
+export interface Tag {
+  id: number;
+  label: string;
+  is_permanent?: boolean;
+  type?: string;
+}
+
 export interface Feature {
   id: number;
   name: string;
@@ -87,6 +94,11 @@ export interface Feature {
   code_references_counts: CodeReferenceCount[];
   /** Archived flags are still listed (and still served to SDKs); checked on 2.295.2. */
   is_archived?: boolean;
+  multivariate_options?: unknown[];
+  num_segment_overrides?: number | null;
+  num_identity_overrides?: number | null;
+  is_num_identity_overrides_complete?: boolean;
+  tags?: number[];
 }
 
 /** Thrown for any non-2xx response, so callers can react to e.g. 401 vs 404. */
@@ -143,12 +155,34 @@ export class FlagsmithClient {
     return this.getAll<Environment>(`/environments/?project=${projectId}`);
   }
 
-  /**
-   * GET /api/v1/projects/<id>/features/?environment=<env id> (paginated).
-   * Passing the environment makes Flagsmith include each flag's state in that environment.
-   */
+  /** GET /api/v1/projects/<id>/features/?environment=<env id> (paginated). */
   listFeatures(projectId: number, environmentId: number): Promise<Feature[]> {
     return this.getAll<Feature>(`/projects/${projectId}/features/?environment=${environmentId}`);
+  }
+
+  /** GET /api/v1/projects/<id>/tags/ (paginated). */
+  listTags(projectId: number): Promise<Tag[]> {
+    return this.getAll<Tag>(`/projects/${projectId}/tags/`);
+  }
+
+  /** GET /api/v1/environments/<env_key>/features/<feature_id>/dependencies/ */
+  async listFeatureDependencies(environmentApiKey: string, featureId: number): Promise<unknown[]> {
+    return this.listOptionalResults(`/environments/${environmentApiKey}/features/${featureId}/dependencies/`);
+  }
+
+  /** GET /api/v1/environments/<env_key>/features/<feature_id>/dependents/ */
+  async listFeatureDependents(environmentApiKey: string, featureId: number): Promise<unknown[]> {
+    return this.listOptionalResults(`/environments/${environmentApiKey}/features/${featureId}/dependents/`);
+  }
+
+  private async listOptionalResults(path: string): Promise<unknown[]> {
+    try {
+      const body = await this.request<unknown[] | { results?: unknown[] }>(`${this.baseUrl}${path}`);
+      return Array.isArray(body) ? body : body.results ?? [];
+    } catch (err) {
+      if (err instanceof FlagsmithApiError && err.status === 404) return [];
+      throw err;
+    }
   }
 
   /**

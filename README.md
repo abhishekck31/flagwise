@@ -167,6 +167,47 @@ jobs:
 Note: in this repo the demo store keeps its intentional typo, so the check fails on every PR to `main` by design.
 Live proof in [PR #1](https://github.com/abhishekck31/flaglens/pull/1): [failing check on the typo](https://github.com/abhishekck31/flaglens/actions/runs/46024569377) → [passing check after fixing it](https://github.com/abhishekck31/flaglens/actions/runs/46024901000).
 
+## Cleanup bot
+
+Run the same [`.github/actions/flaglens-check`](.github/actions/flaglens-check/action.yml) action with `mode: cleanup` (or `node packages/flaglens-vscode/src/cli.ts cleanup` locally) to remove fully rolled-out flags using the `"Remove flag (keep enabled path)"` AST codemod and open **one** PR (`<!-- flaglens-cleanup -->`). It never modifies Flagsmith state.
+
+A flag is eligible for automated removal only when **all** of the following hold:
+- Enabled in every environment of the project
+- Zero segment overrides, zero identity overrides (with complete count), and not multivariate
+- Not a dependency of or dependent on another flag
+- Not tagged `permanent` or `kill-switch`, and not archived (archived flags referenced in code are listed separately under **Archive candidates**)
+- Every code reference is supported by the AST codemod (unsupported usages skip the flag with a reason)
+
+`dry-run` defaults to `"true"` (report and step summary only, no file edits or PR). Setting `dry-run: "false"` creates `flaglens/cleanup-<date>`, verifies each flag removal individually with `verify-command` (defaulting to `npx tsc --noEmit` / `npm run typecheck`, reverting any flag whose removal fails verification), commits the passing changes, and opens or updates a single open cleanup PR.
+
+[`.github/workflows/flaglens-cleanup.yml`](.github/workflows/flaglens-cleanup.yml) shows a scheduled + manual cleanup workflow (see [`.github/actions/flaglens-check/README.md`](.github/actions/flaglens-check/README.md) for all inputs and outputs):
+
+```yaml
+permissions:
+  contents: write      # push branch flaglens/cleanup-<date>
+  pull-requests: write # create or update the single cleanup PR
+
+jobs:
+  flaglens-cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: abhishekck31/flagwise/.github/actions/flaglens-check@main
+        with:
+          mode: cleanup
+          dry-run: "false"
+          api-url: https://flagsmith.example.com/api/v1/
+          api-key: ${{ secrets.FLAGSMITH_ORG_API_KEY }}
+          verify-command: npm run typecheck
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+```bash
+# Local CLI dry-run (default) and apply:
+FLAGLENS_API_KEY=<organisation key> node packages/flaglens-vscode/src/cli.ts cleanup
+FLAGLENS_API_KEY=<organisation key> node packages/flaglens-vscode/src/cli.ts cleanup --no-dry-run --verify-command "npm run typecheck"
+```
+
 ## Examples across SDKs & cleanup
 
 ### 1. TypeScript / React / Python SDK detection
