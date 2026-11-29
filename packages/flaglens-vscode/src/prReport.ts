@@ -1,4 +1,4 @@
-// Builds and formats the "FlagLens Flag Report" markdown for pull request comments.
+// Builds and formats the "Flagwise Flag Report" markdown for pull request comments.
 // Pure logic + Flagsmith read-only queries, no `vscode` import.
 
 import type { CheckFinding, CheckResult } from "./check.ts";
@@ -139,7 +139,7 @@ export function buildPrReport(input: BuildPrReportInput): PrFlagReport {
 }
 
 export function formatPrReportMarkdown(report: PrFlagReport): string {
-  const lines = [PR_REPORT_MARKER, "### FlagLens Flag Report"];
+  const lines = [PR_REPORT_MARKER, "### Flagwise Flag Report"];
 
   const hasIssues =
     report.unknownFlags.length > 0 ||

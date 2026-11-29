@@ -134,7 +134,7 @@ FLAGLENS_API_KEY=<organisation key> npm run check -- --json  # machine-readable
 It exits **1** if any `hasFeature` / `getValue` / `useFlags([...])` / … key doesn't exist in Flagsmith, **2** on a config or network error, **0** otherwise.
 It scans git-tracked files and reads `flaglens.exclude`, `flaglens.callPatterns` and `flaglens.projectId` from `.vscode/settings.json`, so CI and the editor agree.
 
-**GitHub Action & PR Flag Report:** [`.github/actions/flaglens-check`](.github/actions/flaglens-check/action.yml) (see [action docs](.github/actions/flaglens-check/README.md)) runs the check, annotates offending lines, and on `pull_request` events posts or updates one **"FlagLens Flag Report"** comment (matched by `<!-- flaglens-report -->`) covering:
+**GitHub Action & PR Flag Report:** [`.github/actions/flaglens-check`](.github/actions/flaglens-check/action.yml) (see [action docs](.github/actions/flaglens-check/README.md)) runs the check, annotates offending lines, and on `pull_request` events posts or updates one **"Flagwise Flag Report"** comment (matched by `<!-- flaglens-report -->`) covering:
 - **Unknown flags** with `"Did you mean …?"` suggestions
 - **Off in Production** flags referenced in files changed by the PR
 - **Fully rolled out** flags still referenced in code (cleanup candidates)
@@ -155,14 +155,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: abhishekck31/flaglens/.github/actions/flaglens-check@main
+      - uses: abhishekck31/flagwise/.github/actions/flaglens-check@main
         with:
           api-url: https://flagsmith.example.com/api/v1/
           api-key: ${{ secrets.FLAGSMITH_ORG_API_KEY }}
 ```
 
 <!-- Screenshot placeholder: docs/images/pr-flag-report.png -->
-![FlagLens Flag Report PR comment](docs/images/pr-flag-report.png)
+![Flagwise Flag Report PR comment](docs/images/pr-flag-report.png)
 
 Note: in this repo the demo store keeps its intentional typo, so the check fails on every PR to `main` by design.
 Live proof in [PR #1](https://github.com/abhishekck31/flaglens/pull/1): [failing check on the typo](https://github.com/abhishekck31/flaglens/actions/runs/46024569377) → [passing check after fixing it](https://github.com/abhishekck31/flaglens/actions/runs/46024901000).

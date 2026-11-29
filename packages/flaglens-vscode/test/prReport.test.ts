@@ -119,7 +119,7 @@ describe("buildPrReport and formatPrReportMarkdown", () => {
 
     const md = formatPrReportMarkdown(report);
     assert.ok(md.startsWith(PR_REPORT_MARKER));
-    assert.match(md, /### FlagLens Flag Report/);
+    assert.match(md, /### Flagwise Flag Report/);
     assert.match(md, /`checkout_cta_varient` \| `checkout_cta_variant`/);
     assert.match(md, /`enable_express_checkout` \| Production \| `src\/checkout\.tsx:2` \| \[View flag\]\(http:\/\/localhost:8000\/project\/1\/environment\/prod-key\/features\?feature=2\)/);
     assert.match(md, /`checkout_cta_variant` \| on in all 2 environments \| \[View flag\]\(http:\/\/localhost:8000\/project\/1\/environment\/prod-key\/features\?feature=1\)/);

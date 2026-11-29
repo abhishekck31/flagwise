@@ -1,6 +1,6 @@
-# FlagLens Check GitHub Action
+# Flagwise Check GitHub Action
 
-Runs `flaglens check` against your Flagsmith instance, annotates missing/typo'd flag keys on the PR diff, and on `pull_request` events posts or updates a single **"FlagLens Flag Report"** comment (matched by the hidden `<!-- flaglens-report -->` marker).
+Runs `flaglens check` against your Flagsmith instance, annotates missing/typo'd flag keys on the PR diff, and on `pull_request` events posts or updates a single **"Flagwise Flag Report"** comment (matched by the hidden `<!-- flaglens-report -->` marker).
 
 ## Required Permissions
 
@@ -15,7 +15,7 @@ permissions:
 ## Example Workflow
 
 ```yaml
-name: FlagLens PR Check
+name: Flagwise PR Check
 
 on:
   pull_request:
@@ -32,7 +32,7 @@ jobs:
         with:
           fetch-depth: 0 # lets git diff compare against PR base commit
 
-      - uses: abhishekck31/flaglens/.github/actions/flaglens-check@main
+      - uses: abhishekck31/flagwise/.github/actions/flaglens-check@main
         with:
           api-url: https://flagsmith.example.com/api/v1/
           api-key: ${{ secrets.FLAGSMITH_ORG_API_KEY }}
@@ -57,5 +57,5 @@ jobs:
 |---|---|
 | `missing-count` | Number of unknown flag keys found. |
 | `report-file` | Path to the missing-flags Markdown file. |
-| `pr-report-file` | Path to the full `FlagLens Flag Report` Markdown file. |
+| `pr-report-file` | Path to the full `Flagwise Flag Report` Markdown file. |
 | `json-file` | Path to the JSON check result. |

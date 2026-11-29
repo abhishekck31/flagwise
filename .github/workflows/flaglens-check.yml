@@ -1,15 +1,15 @@
-# Example: run FlagLens check on every pull request and post/update the FlagLens Flag Report comment.
+# Example: run Flagwise check on every pull request and post/update the Flagwise Flag Report comment.
 #
 # This repo's Flagsmith is self-hosted on a laptop, which GitHub's runners can't reach, so the
 # job starts its OWN throwaway Flagsmith (same pinned compose file), seeds the demo flags and
 # checks against that. In your project, skip the first three steps and pass your instance:
 #
-#   - uses: abhishekck31/flaglens/.github/actions/flaglens-check@main
+#   - uses: abhishekck31/flagwise/.github/actions/flaglens-check@main
 #     with:
 #       api-url: https://flagsmith.internal.example.com/api/v1/
 #       api-key: ${{ secrets.FLAGSMITH_ORG_API_KEY }}
 
-name: FlagLens check
+name: Flagwise check
 
 on:
   pull_request:
@@ -17,7 +17,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write # required for GITHUB_TOKEN to post and update the FlagLens Flag Report PR comment
+  pull-requests: write # required for GITHUB_TOKEN to post and update the Flagwise Flag Report PR comment
 
 jobs:
   flaglens-check:
@@ -40,7 +40,7 @@ jobs:
       - name: Seed demo project and flags
         run: npm run seed
 
-      - name: FlagLens check & PR Flag Report
+      - name: Flagwise check & PR Flag Report
         uses: ./.github/actions/flaglens-check
         with:
           api-key: ${{ env.FLAGLENS_API_KEY }}

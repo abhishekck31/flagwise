@@ -25,7 +25,7 @@ const USAGE = `Usage: flaglens <check|push> [options]
 check   Exit 1 if code uses flag keys that don't exist in Flagsmith
   --json                 print JSON instead of text
   --markdown-file <f>    also write a Markdown report (for PR comments)
-  --pr-report-file <f>   also write a "FlagLens Flag Report" PR comment Markdown
+  --pr-report-file <f>   also write a "Flagwise Flag Report" PR comment Markdown
   --changed-files <f>    newline-separated PR changed files (for Production-off checks)
   --dashboard-url <url>  Flagsmith dashboard base URL (default: derived from API URL)
   --json-file <f>        also write the JSON result to a file

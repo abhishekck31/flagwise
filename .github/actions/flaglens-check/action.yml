@@ -1,6 +1,6 @@
-name: FlagLens check
-description: Fail when code uses Flagsmith flag keys that don't exist (typos, deleted flags), and post a FlagLens Flag Report comment on PRs.
-author: FlagLens
+name: Flagwise check
+description: Fail when code uses Flagsmith flag keys that don't exist (typos, deleted flags), and post a Flagwise Flag Report comment on PRs.
+author: Flagwise
 
 inputs:
   api-key:
@@ -22,7 +22,7 @@ inputs:
     description: Fail the step when missing keys are found.
     default: "true"
   comment-on-pr:
-    description: Post or update the "FlagLens Flag Report" PR comment on pull_request events.
+    description: Post or update the "Flagwise Flag Report" PR comment on pull_request events.
     default: "true"
   github-token:
     description: GitHub token with pull-requests:write permission (defaults to github.token).
@@ -36,7 +36,7 @@ outputs:
     description: Markdown report for missing-flag check.
     value: ${{ steps.check.outputs.report-file }}
   pr-report-file:
-    description: Markdown report for the "FlagLens Flag Report" PR comment.
+    description: Markdown report for the "Flagwise Flag Report" PR comment.
     value: ${{ steps.check.outputs.pr-report-file }}
   json-file:
     description: The check result as JSON.
@@ -102,7 +102,7 @@ runs:
         if [ "$code" -eq 1 ] && [ "$FAIL_ON_MISSING" = "true" ]; then exit 1; fi
         exit 0
 
-    - name: Post or update FlagLens Flag Report PR comment
+    - name: Post or update Flagwise Flag Report PR comment
       if: always() && github.event_name == 'pull_request' && inputs.comment-on-pr == 'true' && steps.check.outputs.pr-report-file != ''
       shell: bash
       env:
