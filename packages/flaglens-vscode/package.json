@@ -1,19 +1,19 @@
 {
   "name": "flaglens",
-  "displayName": "FlagLens for Self-Hosted Flagsmith",
-  "description": "See, toggle and track Flagsmith feature flags from VS Code. Built for self-hosted Flagsmith.",
+  "displayName": "Flagwise for Self-Hosted Flagsmith",
+  "description": "Find dead feature flags, remove them safely, and prove it in Flagsmith.",
   "version": "0.3.1",
   "publisher": "togglewars",
   "license": "MIT",
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/abhishekck31/flaglens",
+    "url": "https://github.com/abhishekck31/flagwise",
     "directory": "packages/flaglens-vscode"
   },
-  "homepage": "https://github.com/abhishekck31/flaglens#readme",
+  "homepage": "https://github.com/abhishekck31/flagwise#readme",
   "bugs": {
-    "url": "https://github.com/abhishekck31/flaglens/issues"
+    "url": "https://github.com/abhishekck31/flagwise/issues"
   },
   "keywords": [
     "flagsmith",
@@ -40,80 +40,80 @@
       {
         "command": "flaglens.connect",
         "title": "Connect to Flagsmith",
-        "category": "FlagLens"
+        "category": "Flagwise"
       },
       {
         "command": "flaglens.disconnect",
         "title": "Disconnect (forget API key)",
-        "category": "FlagLens"
+        "category": "Flagwise"
       },
       {
         "command": "flaglens.refresh",
         "title": "Refresh",
-        "category": "FlagLens",
+        "category": "Flagwise",
         "icon": "$(refresh)"
       },
       {
         "command": "flaglens.toggleFlag",
         "title": "Toggle flag",
-        "category": "FlagLens",
+        "category": "Flagwise",
         "icon": "$(arrow-swap)"
       },
       {
         "command": "flaglens.editValue",
         "title": "Edit flag value",
-        "category": "FlagLens",
+        "category": "Flagwise",
         "icon": "$(edit)"
       },
       {
         "command": "flaglens.createFlag",
         "title": "Create flag in Flagsmith",
-        "category": "FlagLens"
+        "category": "Flagwise"
       },
       {
         "command": "flaglens.pushCodeReferences",
         "title": "Push code references to Flagsmith",
-        "category": "FlagLens",
+        "category": "Flagwise",
         "icon": "$(cloud-upload)"
       },
       {
         "command": "flaglens.scanHealth",
         "title": "Rescan flag health",
-        "category": "FlagLens",
+        "category": "Flagwise",
         "icon": "$(refresh)"
       },
       {
         "command": "flaglens.removeFlag",
         "title": "Remove flag (keep enabled path)",
-        "category": "FlagLens",
+        "category": "Flagwise",
         "icon": "$(wand)"
       },
       {
         "command": "flaglens.archiveUnusedFlag",
         "title": "Archive unused flag",
-        "category": "FlagLens",
+        "category": "Flagwise",
         "icon": "$(archive)"
       },
       {
         "command": "flaglens.startLocalFlagsmith",
         "title": "Start local Flagsmith",
-        "category": "FlagLens",
+        "category": "Flagwise",
         "icon": "$(play)"
       },
       {
         "command": "flaglens.openDashboard",
         "title": "Open Flagsmith dashboard",
-        "category": "FlagLens",
+        "category": "Flagwise",
         "icon": "$(link-external)"
       },
       {
         "command": "flaglens.openDemoFile",
         "title": "Open demo file",
-        "category": "FlagLens"
+        "category": "Flagwise"
       }
     ],
     "configuration": {
-      "title": "FlagLens",
+      "title": "Flagwise",
       "properties": {
         "flaglens.apiUrl": {
           "type": "string",
@@ -174,7 +174,7 @@
       "activitybar": [
         {
           "id": "flaglens",
-          "title": "FlagLens",
+          "title": "Flagwise",
           "icon": "media/flaglens.svg"
         }
       ]
@@ -269,7 +269,7 @@
     "walkthroughs": [
       {
         "id": "gettingStarted",
-        "title": "Get started with FlagLens",
+        "title": "Get started with Flagwise",
         "description": "Run self-hosted Flagsmith, connect, and see your flags in the editor.",
         "steps": [
           {
@@ -296,8 +296,8 @@
           },
           {
             "id": "connect",
-            "title": "Connect FlagLens",
-            "description": "Paste the key; FlagLens stores it in your OS keychain.\n[Connect](command:flaglens.connect)",
+            "title": "Connect Flagwise",
+            "description": "Paste the key; Flagwise stores it in your OS keychain.\n[Connect](command:flaglens.connect)",
             "media": {
               "markdown": "media/walkthrough/connect.md"
             },

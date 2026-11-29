@@ -86,7 +86,7 @@ export async function toggleFlag(
     return {
       kind: "refused",
       reason:
-        `"${environment.name}" uses feature versioning (v2). FlagLens can only toggle environments ` +
+        `"${environment.name}" uses feature versioning (v2). Flagwise can only toggle environments ` +
         `without versioning. Change "${feature.name}" in the Flagsmith dashboard instead.`,
     };
   }
@@ -131,7 +131,7 @@ export async function editFlagValue(
     return {
       kind: "refused",
       reason:
-        `"${environment.name}" uses feature versioning (v2). FlagLens can only edit environments ` +
+        `"${environment.name}" uses feature versioning (v2). Flagwise can only edit environments ` +
         `without versioning. Change "${feature.name}" in the Flagsmith dashboard instead.`,
     };
   }

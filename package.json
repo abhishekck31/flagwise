@@ -14,7 +14,7 @@
     "package": "npm --prefix packages/flaglens-vscode run package",
     "check": "node packages/flaglens-vscode/src/cli.ts check"
   },
-  "description": "FlagLens: a VS Code extension for self-hosted Flagsmith",
+  "description": "Flagwise — Find dead feature flags, remove them safely, and prove it in Flagsmith.",
   "devDependencies": {
     "@playwright/test": "^1.65.1"
   }

@@ -1,4 +1,4 @@
-// "FlagLens: Start local Flagsmith", "Open dashboard" and "Open demo file" (VS Code wiring).
+// "Flagwise: Start local Flagsmith", "Open dashboard" and "Open demo file" (VS Code wiring).
 
 import path from "node:path";
 import { access } from "node:fs/promises";
@@ -25,7 +25,7 @@ export async function startLocalFlagsmith(deps: StackDeps): Promise<void> {
   const root = folder ? await findComposeRoot(folder.uri.fsPath) : undefined;
   if (!root) {
     void vscode.window.showErrorMessage(
-      "FlagLens: no docker-compose.yml in this folder or its git repository. Open the FlagLens repo (or your own Flagsmith compose folder).",
+      "Flagwise: no docker-compose.yml in this folder or its git repository. Open the Flagwise repo (or your own Flagsmith compose folder).",
     );
     return;
   }
@@ -36,7 +36,7 @@ export async function startLocalFlagsmith(deps: StackDeps): Promise<void> {
   try {
     services = await runningServices(root);
   } catch {
-    void vscode.window.showErrorMessage("FlagLens: `docker compose` failed. Is Docker Desktop running?");
+    void vscode.window.showErrorMessage("Flagwise: `docker compose` failed. Is Docker Desktop running?");
     return;
   }
   const healthy = await isHealthy(url);
@@ -44,11 +44,11 @@ export async function startLocalFlagsmith(deps: StackDeps): Promise<void> {
   let runUp = true;
   if (healthy || services.length > 0) {
     // Never touch a running stack without asking. We only ever offer `up -d` (which leaves running
-    // containers alone); FlagLens never stops or restarts it.
+    // containers alone); Flagwise never stops or restarts it.
     const what = healthy ? `Flagsmith is already answering at ${dashboardUrl(deps)}.` : `Running services: ${services.join(", ")}.`;
     const choice = await vscode.window.showWarningMessage(
       "Flagsmith is already running",
-      { modal: true, detail: `${what}\n\nFlagLens won't stop or restart it. Use it as it is, or run "docker compose up -d" in ${root} anyway?` },
+      { modal: true, detail: `${what}\n\nFlagwise won't stop or restart it. Use it as it is, or run "docker compose up -d" in ${root} anyway?` },
       "Use it as is",
       "Run docker compose up -d",
     );
@@ -70,14 +70,14 @@ export async function startLocalFlagsmith(deps: StackDeps): Promise<void> {
   );
   if (result === "cancelled") return;
   if (result === "timeout") {
-    void vscode.window.showErrorMessage(`FlagLens: Flagsmith didn't become healthy at ${url}. Check the terminal or \`docker compose logs flagsmith\`.`);
+    void vscode.window.showErrorMessage(`Flagwise: Flagsmith didn't become healthy at ${url}. Check the terminal or \`docker compose logs flagsmith\`.`);
     return;
   }
 
   // 4. Offer the next steps.
   const hasSeed = await fileExists(path.join(root, "scripts", "seed.mjs"));
   const actions = hasSeed ? ["Seed demo data", "Open dashboard"] : ["Open dashboard"];
-  const next = await vscode.window.showInformationMessage(`FlagLens: Flagsmith is running at ${dashboardUrl(deps)}.`, ...actions);
+  const next = await vscode.window.showInformationMessage(`Flagwise: Flagsmith is running at ${dashboardUrl(deps)}.`, ...actions);
   if (next === "Open dashboard") return openDashboard(deps);
   if (next === "Seed demo data") return seed(root, deps);
 }
@@ -87,7 +87,7 @@ async function seed(root: string, deps: StackDeps): Promise<void> {
   const hasEnvFile = await fileExists(path.join(root, "flagsmith.env"));
   if (!apiKey && !hasEnvFile) {
     const choice = await vscode.window.showWarningMessage(
-      "Seeding needs an Organisation API key. Sign up in the dashboard, create a key (Organisation Settings → API Keys), then Connect FlagLens and seed again.",
+      "Seeding needs an Organisation API key. Sign up in the dashboard, create a key (Organisation Settings → API Keys), then Connect Flagwise and seed again.",
       "Open dashboard",
       "Connect",
     );
@@ -119,7 +119,7 @@ async function fileExists(file: string): Promise<boolean> {
 export async function openDemoFile(): Promise<void> {
   const [uri] = await vscode.workspace.findFiles("**/apps/demo-store/src/components/FlagsmithProvider.tsx", "**/node_modules/**", 1);
   if (!uri) {
-    void vscode.window.showWarningMessage("FlagLens: the demo store isn't in this workspace. Open the FlagLens repository folder.");
+    void vscode.window.showWarningMessage("Flagwise: the demo store isn't in this workspace. Open the Flagwise repository folder.");
     return;
   }
   const doc = await vscode.workspace.openTextDocument(uri);

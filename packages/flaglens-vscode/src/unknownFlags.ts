@@ -54,7 +54,7 @@ export class UnknownFlagDiagnostics implements vscode.Disposable {
           `"${call.name}" is not a flag in Flagsmith project "${snapshot.project.name}".`,
           vscode.DiagnosticSeverity.Warning,
         );
-        diagnostic.source = "FlagLens";
+        diagnostic.source = "Flagwise";
         diagnostic.code = DIAGNOSTIC_CODE;
         return diagnostic;
       });

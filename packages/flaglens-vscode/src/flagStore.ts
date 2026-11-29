@@ -36,7 +36,7 @@ export class FlagStore {
       this.snapshot = client ? await loadSnapshot(client) : undefined;
     } catch (err) {
       // The tree shows connection errors to the user; here we just stop showing CodeLens.
-      console.warn("FlagLens: could not load flags", err);
+      console.warn("Flagwise: could not load flags", err);
       this.snapshot = undefined;
     }
     this.changed.fire();

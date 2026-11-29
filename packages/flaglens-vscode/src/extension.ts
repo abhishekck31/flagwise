@@ -1,4 +1,4 @@
-// FlagLens entry point. VS Code calls `activate` once, shortly after startup.
+// Flagwise entry point. VS Code calls `activate` once, shortly after startup.
 
 import * as vscode from "vscode";
 import { FlagCodeLensProvider, type ToggleTarget } from "./flagCodeLens.ts";
@@ -10,8 +10,8 @@ import { FlagHealthProvider, type HealthNode } from "./flagHealthView.ts";
 import { openDashboard, openDemoFile, startLocalFlagsmith, type StackDeps } from "./localStackCommand.ts";
 import { REMOVE_FLAG_KIND, REMOVE_FLAG_LANGUAGES, RemoveFlagActionProvider, removeFlagCommand } from "./removeFlagAction.ts";
 
-/** "FlagLens" panel in the Output view: holds the full push report. */
-const output = vscode.window.createOutputChannel("FlagLens");
+/** "Flagwise" panel in the Output view: holds the full push report. */
+const output = vscode.window.createOutputChannel("Flagwise");
 import { FlagStore } from "./flagStore.ts";
 import { FlagsmithClient, normaliseApiUrl, type Environment, type Feature } from "./flagsmithClient.ts";
 import { FlagTreeProvider, type FlagTreeNode } from "./flagTree.ts";
@@ -59,12 +59,12 @@ async function reloadAll(context: vscode.ExtensionContext, views: Views): Promis
 }
 
 /**
- * "FlagLens: Connect to Flagsmith": asks for the API URL and Organisation API key,
+ * "Flagwise: Connect to Flagsmith": asks for the API URL and Organisation API key,
  * proves they work by listing organisations and projects, and only then saves them.
  */
 async function connect(context: vscode.ExtensionContext, views: Views): Promise<void> {
   const apiUrl = await vscode.window.showInputBox({
-    title: "FlagLens: Flagsmith API URL",
+    title: "Flagwise: Flagsmith API URL",
     prompt: "Your self-hosted Flagsmith API, e.g. http://localhost:8000/api/v1/",
     value: getConfiguredApiUrl(),
     ignoreFocusOut: true,
@@ -72,7 +72,7 @@ async function connect(context: vscode.ExtensionContext, views: Views): Promise<
   if (apiUrl === undefined) return; // user pressed Escape
 
   const apiKey = await vscode.window.showInputBox({
-    title: "FlagLens: Organisation API key",
+    title: "Flagwise: Organisation API key",
     prompt: "Dashboard → Organisation Settings → API Keys. Stored in your OS keychain, never in settings.",
     password: true,
     ignoreFocusOut: true,
@@ -84,7 +84,7 @@ async function connect(context: vscode.ExtensionContext, views: Views): Promise<
 
   try {
     const { organisations, projects } = await vscode.window.withProgress(
-      { location: vscode.ProgressLocation.Notification, title: "FlagLens: connecting to Flagsmith..." },
+      { location: vscode.ProgressLocation.Notification, title: "Flagwise: connecting to Flagsmith..." },
       async () => ({
         organisations: await client.listOrganisations(),
         projects: await client.listProjects(),
@@ -100,18 +100,18 @@ async function connect(context: vscode.ExtensionContext, views: Views): Promise<
 
     const orgNames = organisations.map((o) => o.name).join(", ") || "none";
     vscode.window.showInformationMessage(
-      `FlagLens connected to ${normaliseApiUrl(apiUrl)}. Organisation: ${orgNames}. Projects: ${projects.length}.`,
+      `Flagwise connected to ${normaliseApiUrl(apiUrl)}. Organisation: ${orgNames}. Projects: ${projects.length}.`,
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    vscode.window.showErrorMessage(`FlagLens could not connect. ${message}`);
+    vscode.window.showErrorMessage(`Flagwise could not connect. ${message}`);
   }
 }
 
 async function disconnect(context: vscode.ExtensionContext, views: Views): Promise<void> {
   await context.secrets.delete(API_KEY_SECRET);
   await reloadAll(context, views);
-  vscode.window.showInformationMessage("FlagLens: API key removed from this machine.");
+  vscode.window.showInformationMessage("Flagwise: API key removed from this machine.");
 }
 
 /** Shows a blocking (modal) warning; true only if the user clicked the confirm button. */
@@ -127,7 +127,7 @@ async function confirmModal(question: string, detail: string, confirmLabel: stri
 async function runToggle(context: vscode.ExtensionContext, views: Views, arg: FlagTreeNode | ToggleTarget) {
   const client = await getClient(context);
   if (!client) {
-    vscode.window.showErrorMessage("FlagLens: connect to Flagsmith first.");
+    vscode.window.showErrorMessage("Flagwise: connect to Flagsmith first.");
     return;
   }
 
@@ -138,7 +138,7 @@ async function runToggle(context: vscode.ExtensionContext, views: Views, arg: Fl
     target = views.store.find(arg.environmentId, arg.featureName);
   }
   if (!target) {
-    vscode.window.showErrorMessage("FlagLens: that flag is no longer loaded. Refresh and try again.");
+    vscode.window.showErrorMessage("Flagwise: that flag is no longer loaded. Refresh and try again.");
     return;
   }
 
@@ -146,16 +146,16 @@ async function runToggle(context: vscode.ExtensionContext, views: Views, arg: Fl
   try {
     const outcome = await toggleFlag(client, environment, feature, confirmModal);
     if (outcome.kind === "refused") {
-      vscode.window.showErrorMessage(`FlagLens: ${outcome.reason}`);
+      vscode.window.showErrorMessage(`Flagwise: ${outcome.reason}`);
     } else if (outcome.kind === "toggled") {
       vscode.window.showInformationMessage(
-        `FlagLens: "${feature.name}" is now ${outcome.enabled ? "ON" : "OFF"} in ${environment.name}.`,
+        `Flagwise: "${feature.name}" is now ${outcome.enabled ? "ON" : "OFF"} in ${environment.name}.`,
       );
     }
     // "cancelled": the user said no in the dialog, so say nothing.
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    vscode.window.showErrorMessage(`FlagLens could not toggle "${feature.name}". ${message}`);
+    vscode.window.showErrorMessage(`Flagwise could not toggle "${feature.name}". ${message}`);
   }
   // Refresh even after an error: the flag may have been changed elsewhere.
   await reloadAll(context, views);
@@ -165,7 +165,7 @@ async function runToggle(context: vscode.ExtensionContext, views: Views, arg: Fl
 async function runEditValue(context: vscode.ExtensionContext, views: Views, arg: FlagTreeNode | ToggleTarget) {
   const client = await getClient(context);
   if (!client) {
-    vscode.window.showErrorMessage("FlagLens: connect to Flagsmith first.");
+    vscode.window.showErrorMessage("Flagwise: connect to Flagsmith first.");
     return;
   }
 
@@ -176,7 +176,7 @@ async function runEditValue(context: vscode.ExtensionContext, views: Views, arg:
     target = views.store.find(arg.environmentId, arg.featureName);
   }
   if (!target) {
-    vscode.window.showErrorMessage("FlagLens: that flag is no longer loaded. Refresh and try again.");
+    vscode.window.showErrorMessage("Flagwise: that flag is no longer loaded. Refresh and try again.");
     return;
   }
 
@@ -205,15 +205,15 @@ async function runEditValue(context: vscode.ExtensionContext, views: Views, arg:
     );
 
     if (outcome.kind === "refused") {
-      vscode.window.showErrorMessage(`FlagLens: ${outcome.reason}`);
+      vscode.window.showErrorMessage(`Flagwise: ${outcome.reason}`);
     } else if (outcome.kind === "updated") {
       vscode.window.showInformationMessage(
-        `FlagLens: "${feature.name}" value in ${environment.name} is now ${JSON.stringify(outcome.value)}.`,
+        `Flagwise: "${feature.name}" value in ${environment.name} is now ${JSON.stringify(outcome.value)}.`,
       );
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    vscode.window.showErrorMessage(`FlagLens could not update value for "${feature.name}". ${message}`);
+    vscode.window.showErrorMessage(`Flagwise could not update value for "${feature.name}". ${message}`);
   }
   await reloadAll(context, views);
 }
@@ -224,7 +224,7 @@ async function archiveUnusedFlag(context: vscode.ExtensionContext, views: Views,
   const client = await getClient(context);
   const snapshot = views.store.current;
   if (!client || !snapshot) {
-    vscode.window.showErrorMessage("FlagLens: connect to Flagsmith first.");
+    vscode.window.showErrorMessage("Flagwise: connect to Flagsmith first.");
     return;
   }
 
@@ -237,7 +237,7 @@ async function archiveUnusedFlag(context: vscode.ExtensionContext, views: Views,
     }
   }
   if (featureId === undefined) {
-    vscode.window.showErrorMessage(`FlagLens: "${node.name}" is no longer loaded. Refresh and try again.`);
+    vscode.window.showErrorMessage(`Flagwise: "${node.name}" is no longer loaded. Refresh and try again.`);
     return;
   }
 
@@ -250,10 +250,10 @@ async function archiveUnusedFlag(context: vscode.ExtensionContext, views: Views,
 
   try {
     await client.archiveFeature(snapshot.project.id, featureId);
-    vscode.window.showInformationMessage(`FlagLens: archived "${node.name}" in ${snapshot.project.name}.`);
+    vscode.window.showInformationMessage(`Flagwise: archived "${node.name}" in ${snapshot.project.name}.`);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    vscode.window.showErrorMessage(`FlagLens could not archive "${node.name}". ${message}`);
+    vscode.window.showErrorMessage(`Flagwise could not archive "${node.name}". ${message}`);
   }
   await reloadAll(context, views);
 }
@@ -263,36 +263,36 @@ async function createFlag(context: vscode.ExtensionContext, views: Views, name: 
   const client = await getClient(context);
   const project = views.store.current?.project;
   if (!client || !project) {
-    vscode.window.showErrorMessage("FlagLens: connect to Flagsmith first.");
+    vscode.window.showErrorMessage("Flagwise: connect to Flagsmith first.");
     return;
   }
   try {
     await client.createFeature(project.id, name);
-    vscode.window.showInformationMessage(`FlagLens: created "${name}" in ${project.name}, off in every environment.`);
+    vscode.window.showInformationMessage(`Flagwise: created "${name}" in ${project.name}, off in every environment.`);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    vscode.window.showErrorMessage(`FlagLens could not create "${name}". ${message}`);
+    vscode.window.showErrorMessage(`Flagwise could not create "${name}". ${message}`);
   }
   await reloadAll(context, views); // clears the warning once the flag exists
 }
 
-/** "FlagLens: Push code references": scan the repo and upload to Flagsmith. */
+/** "Flagwise: Push code references": scan the repo and upload to Flagsmith. */
 async function pushReferences(context: vscode.ExtensionContext, views: Views): Promise<void> {
   const client = await getClient(context);
   const snapshot = views.store.current;
   const folder = vscode.workspace.workspaceFolders?.[0];
   if (!client || !snapshot) {
-    vscode.window.showErrorMessage("FlagLens: connect to Flagsmith first.");
+    vscode.window.showErrorMessage("Flagwise: connect to Flagsmith first.");
     return;
   }
   if (!folder) {
-    vscode.window.showErrorMessage("FlagLens: open a folder inside a git repository first.");
+    vscode.window.showErrorMessage("Flagwise: open a folder inside a git repository first.");
     return;
   }
 
   try {
     const outcome = await vscode.window.withProgress(
-      { location: vscode.ProgressLocation.Notification, title: "FlagLens: scanning and pushing code references..." },
+      { location: vscode.ProgressLocation.Notification, title: "Flagwise: scanning and pushing code references..." },
       () =>
         scanAndPush({
           client,
@@ -307,7 +307,7 @@ async function pushReferences(context: vscode.ExtensionContext, views: Views): P
     );
 
     if (outcome.kind === "refused") {
-      vscode.window.showErrorMessage(`FlagLens: ${outcome.reason}`);
+      vscode.window.showErrorMessage(`Flagwise: ${outcome.reason}`);
       return;
     }
     if (outcome.kind === "cancelled") return;
@@ -317,13 +317,13 @@ async function pushReferences(context: vscode.ExtensionContext, views: Views): P
     const { summary } = outcome;
     const zero = summary.unreferenced.length ? ` Flags with 0 refs: ${summary.unreferenced.join(", ")}.` : "";
     const choice = await vscode.window.showInformationMessage(
-      `FlagLens: pushed ${summary.totalReferences} references across ${summary.byFlag.size} flags.${zero}`,
+      `Flagwise: pushed ${summary.totalReferences} references across ${summary.byFlag.size} flags.${zero}`,
       "Show details",
     );
     if (choice) output.show();
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    vscode.window.showErrorMessage(`FlagLens could not push code references. ${message}`);
+    vscode.window.showErrorMessage(`Flagwise could not push code references. ${message}`);
   } finally {
     // New counts for the tree, hover cards and CodeLens.
     await reloadAll(context, views);

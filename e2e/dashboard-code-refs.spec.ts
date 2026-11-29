@@ -20,7 +20,7 @@ test("Flagsmith dashboard shows code reference count of 1 for enable_express_che
   await page.getByLabel(/password/i).fill(password!);
   await page.getByRole("button", { name: /log in|sign in/i }).click();
 
-  await page.getByRole("link", { name: /FlagLens/i }).first().click();
+  await page.getByRole("link", { name: /Flagwise|FlagLens/i }).first().click();
   await expect(page.getByText("enable_express_checkout")).toBeVisible();
 
   const featureRow = page.getByRole("row", { name: /enable_express_checkout/i });
