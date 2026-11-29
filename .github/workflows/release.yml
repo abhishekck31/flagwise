@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "$GITHUB_REF_NAME" flaglens-*.vsix
-          --title "FlagLens $GITHUB_REF_NAME"
+          --title "Flagwise $GITHUB_REF_NAME"
           --notes-file CHANGELOG.md
       # Open VSX (the registry used by VSCodium, Gitpod, Cursor, Eclipse Theia...). Optional: runs
       # only when the repository has an OVSX_TOKEN secret. Secrets can't be used in `if:`, so a

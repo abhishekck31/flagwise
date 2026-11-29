@@ -79,7 +79,7 @@ describe("formatters", () => {
   it("GitHub annotation points at the line", () => {
     assert.equal(
       formatGitHubAnnotations(result),
-      '::error file=src/cta.ts,line=1,col=33,title=FlagLens::"checkout_cta_varient" is not a flag in Flagsmith. Did you mean "checkout_cta_variant"?',
+      '::error file=src/cta.ts,line=1,col=33,title=Flagwise::"checkout_cta_varient" is not a flag in Flagsmith. Did you mean "checkout_cta_variant"?',
     );
   });
 

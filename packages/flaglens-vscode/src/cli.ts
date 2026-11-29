@@ -1,4 +1,4 @@
-// FlagLens command line: `check` and `push`. No `vscode` import; runs with Node 22.18+ directly from
+// Flagwise command line: `check` and `push`. No `vscode` import; runs with Node 22.18+ directly from
 // this .ts file (Node strips the types), so it needs no build step or npm install.
 //
 //   node packages/flaglens-vscode/src/cli.ts check [--json] [--markdown-file f] [--json-file f]
@@ -19,7 +19,8 @@ import { FlagsmithClient } from "./flagsmithClient.ts";
 import { getRepoRoot } from "./git.ts";
 import { formatSummary, scanAndPush } from "./pushReferences.ts";
 
-const USAGE = `Usage: flaglens <check|push> [options]
+const USAGE = `Flagwise — Find dead feature flags, remove them safely, and prove it in Flagsmith.
+Usage: flaglens <check|push> [options]
 
 check   Exit 1 if code uses flag keys that don't exist in Flagsmith
   --json                 print JSON instead of text

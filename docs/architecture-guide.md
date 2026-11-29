@@ -1,6 +1,6 @@
-# FlagLens Architecture & Judge Q&A Guide
+# Flagwise Architecture & Judge Q&A Guide
 
-Quick reference covering how FlagLens works end to end (Rule 07: understand and explain every file you submit).
+Quick reference covering how Flagwise works end to end (Rule 07: understand and explain every file you submit).
 
 ## 1. Core Design: Pure Logic vs. VS Code Wiring
 

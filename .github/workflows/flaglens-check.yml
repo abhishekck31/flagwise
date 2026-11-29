@@ -1,4 +1,4 @@
-# Example: run FlagLens check on every pull request and comment the result on the PR.
+# Example: run Flagwise check on every pull request and comment the result on the PR.
 #
 # This repo's Flagsmith is self-hosted on a laptop, which GitHub's runners can't reach, so the
 # job starts its OWN throwaway Flagsmith (same pinned compose file), seeds the demo flags and
@@ -9,7 +9,7 @@
 #       api-url: https://flagsmith.internal.example.com/api/v1/
 #       api-key: ${{ secrets.FLAGSMITH_ORG_API_KEY }}
 
-name: FlagLens check
+name: Flagwise check
 
 on:
   pull_request:
@@ -38,7 +38,7 @@ jobs:
       - name: Seed demo project and flags
         run: npm run seed
 
-      - name: FlagLens check
+      - name: Flagwise check
         id: check
         uses: ./.github/actions/flaglens-check
         with:

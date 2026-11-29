@@ -1,8 +1,12 @@
-# FlagLens
+# Flagwise
 
-[![CI](https://github.com/abhishekck31/flaglens/actions/workflows/ci.yml/badge.svg)](https://github.com/abhishekck31/flaglens/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/abhishekck31/flaglens)](https://github.com/abhishekck31/flaglens/releases/latest)
-[![Open VSX](https://img.shields.io/open-vsx/v/Togglewars/flaglens)](https://open-vsx.org/extension/Togglewars/flaglens)
+> Find dead feature flags, remove them safely, and prove it in Flagsmith.
+
+*Formerly FlagLens; technical identifiers remain `flaglens`.*
+
+[![Flagwise CI](https://github.com/abhishekck31/flaglens/actions/workflows/ci.yml/badge.svg)](https://github.com/abhishekck31/flaglens/actions/workflows/ci.yml)
+[![Flagwise Release](https://img.shields.io/github/v/release/abhishekck31/flaglens)](https://github.com/abhishekck31/flaglens/releases/latest)
+[![Flagwise on Open VSX](https://img.shields.io/open-vsx/v/Togglewars/flaglens)](https://open-vsx.org/extension/Togglewars/flaglens)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A VS Code extension for **self-hosted Flagsmith**: see your feature flags next to the code that uses them, toggle them without leaving the editor, and push code references back into Flagsmith. Works in VS Code, Cursor, Antigravity and other VS Code-based editors.
@@ -13,7 +17,7 @@ Built for the Toggle Wars hackathon (Track 03: Build on Open Source Flagsmith). 
 
 ```mermaid
 flowchart LR
-  IDE["VS Code / Cursor / Antigravity (FlagLens Extension)"] -->|"Org API Key (OS Keychain)"| API["Self-Hosted Flagsmith 2.295.2 (localhost:8000)"]
+  IDE["VS Code / Cursor / Antigravity (Flagwise Extension)"] -->|"Org API Key (OS Keychain)"| API["Self-Hosted Flagsmith 2.295.2 (localhost:8000)"]
   IDE -->|"Scan Git-Tracked Files"| REPO["Your App Codebase (apps/demo-store)"]
   IDE -->|"Push Code References & Toggle / Edit Value"| API
   CI["GitHub Action (.github/actions/flaglens-check)"] -->|"Check Missing / Typo Flags on PR"| API
@@ -22,7 +26,7 @@ flowchart LR
 
 ## How Flagsmith is Used
 
-Flagsmith (`2.295.2`, self-hosted via [docker-compose.yml](docker-compose.yml)) is the live backend for every workflow in FlagLens:
+Flagsmith (`2.295.2`, self-hosted via [docker-compose.yml](docker-compose.yml)) is the live backend for every workflow in Flagwise:
 
 | Feature | How Flagsmith Is Used |
 | :--- | :--- |
@@ -34,14 +38,14 @@ Flagsmith (`2.295.2`, self-hosted via [docker-compose.yml](docker-compose.yml)) 
 
 See [docs/architecture-guide.md](docs/architecture-guide.md) for a module-by-module breakdown.
 
-## What FlagLens gives you
+## What Flagwise gives you
 
 - **Sidebar & CodeLens:** See every project, environment, flag value, and code-reference count right above your SDK calls (`hasFeature`, `getValue`, `useFlags`, etc.).
 - **Safe toggling & value editing:** Flip flags or edit remote-config values from the sidebar or CodeLens with live state re-reads, v2-versioning protection, and a modal confirmation on production environments.
 - **Typo diagnostics & quick fixes:** Unknown flag keys get inline warnings with **Did you mean …?** (Levenshtein ≤ 3) and **Create flag in Flagsmith** quick fixes.
 - **Flag Health view:** Surfaces **Unused** (0 refs, 1-click **Archive**), **Missing in Flagsmith** (click to jump to the typo'd line), and **Fully rolled out** flags — plus safe TS/JS/TSX **Remove flag (keep enabled path)** refactoring with diff preview.
 - **Code references & CI guardrails:** Push full repository scans to Flagsmith's Code References API (from VS Code or CLI), and catch missing flags in PRs with `flaglens check` and [`.github/actions/flaglens-check`](.github/actions/flaglens-check/action.yml).
-- **1-click local stack:** **FlagLens: Start local Flagsmith** + a 4-step getting-started walkthrough.
+- **1-click local stack:** **Flagwise: Start local Flagsmith** + a 4-step getting-started walkthrough.
 
 ## Quickstart
 
@@ -58,7 +62,7 @@ Prerequisites: Docker Desktop (running), Node.js 22+, git, and VS Code 1.90+ wit
 
 2. **Create your admin user and an Organisation API key.** Open http://localhost:8000 and sign up (the first user on a new instance is the admin).
    If the dashboard asks you to create an organisation, do so. Then go to Organisation Settings → API Keys → Create API Key, and copy the key.
-   It must be an **Organisation** API key: environment (SDK) keys don't work for FlagLens or the seed script.
+   It must be an **Organisation** API key: environment (SDK) keys don't work for Flagwise or the seed script.
 
 3. **Seed demo data.** Create the (git-ignored) config file:
    ```bash
@@ -80,11 +84,11 @@ Prerequisites: Docker Desktop (running), Node.js 22+, git, and VS Code 1.90+ wit
    On Windows PowerShell, type `curl.exe` instead of `curl`. Or download the file in your browser and use
    VS Code: Extensions view → `…` menu → Install from VSIX…
 
-5. **Connect.** Open the cloned folder in VS Code (`code .`), click the **FlagLens** icon in the activity bar, then **Connect to Flagsmith**.
+5. **Connect.** Open the cloned folder in VS Code (`code .`), click the **Flagwise** icon in the activity bar, then **Connect to Flagsmith**.
    Keep the default URL `http://localhost:8000/api/v1/` and paste the same Organisation API key.
    The Flags panel shows `Toggle Wars` → `Development` / `Production` with both flags.
 
-6. **Optional: run the demo store,** the app whose flags FlagLens shows:
+6. **Optional: run the demo store,** the app whose flags Flagwise shows:
    ```bash
    npm --prefix apps/demo-store install
    npm run demo
@@ -107,16 +111,16 @@ Run the Playwright suite (`e2e/` — demo store rendering, `npm run check` typo 
 npm run test:e2e
 ```
 
-## How FlagLens complements the official code-references scanner
+## How Flagwise complements the official code-references scanner
 
-Flagsmith ships an official scanner, the [`Flagsmith/ci`](https://github.com/Flagsmith/ci) GitHub Action. It keeps the dashboard's Code References up to date from CI on every push to `main`. FlagLens works alongside it, in the editor before you commit:
+Flagsmith ships an official scanner, the [`Flagsmith/ci`](https://github.com/Flagsmith/ci) GitHub Action. It keeps the dashboard's Code References up to date from CI on every push to `main`. Flagwise works alongside it, in the editor before you commit:
 
-- **CI coverage vs. the editor before commit:** use the Action to keep references current for the whole team. Use FlagLens to see flag state and reference counts while you write the code.
-- **Reading references:** FlagLens shows each flag's reference count (from the same API the Action writes to) in the sidebar and in hover cards.
-- **Pushing references:** **FlagLens: Push code references to Flagsmith** (the ☁ button in the Flags panel) scans every tracked file in the repository and uploads the result to the same endpoint the Action uses. It matches any quoted string equal to a real flag name, so it also catches `getValue("…")` and `useFlags([…])`. It always uploads the full scan, even an empty one, so references to deleted code clear. Those two gaps in the Action are filed upstream at [Flagsmith/ci#12](https://github.com/Flagsmith/ci/issues/12) (see [`docs/upstream-issue.md`](docs/upstream-issue.md)).
+- **CI coverage vs. the editor before commit:** use the Action to keep references current for the whole team. Use Flagwise to see flag state and reference counts while you write the code.
+- **Reading references:** Flagwise shows each flag's reference count (from the same API the Action writes to) in the sidebar and in hover cards.
+- **Pushing references:** **Flagwise: Push code references to Flagsmith** (the ☁ button in the Flags panel) scans every tracked file in the repository and uploads the result to the same endpoint the Action uses. It matches any quoted string equal to a real flag name, so it also catches `getValue("…")` and `useFlags([…])`. It always uploads the full scan, even an empty one, so references to deleted code clear. Those two gaps in the Action are filed upstream at [Flagsmith/ci#12](https://github.com/Flagsmith/ci/issues/12) (see [`docs/upstream-issue.md`](docs/upstream-issue.md)).
   - It respects `.gitignore` (only tracked files are read) and skips files matching the `flaglens.exclude` globs. By default that is build output (`node_modules`, `dist`, `out`, `.next`), tests, Markdown, and setup code that is not real app usage (`stack/**`, `scripts/**`, `**/seed*`).
   - Before uploading, it warns if your commit isn't pushed yet (dashboard permalinks would 404) or you have uncommitted changes, and lets you continue anyway.
-  - Afterwards it shows "N references across M flags", lists flags with 0 references, and writes the full list to the **FlagLens** Output panel.
+  - Afterwards it shows "N references across M flags", lists flags with 0 references, and writes the full list to the **Flagwise** Output panel.
   - Same thing from a terminal: `FLAGLENS_API_KEY=<key> npm --prefix packages/flaglens-vscode run push` (add `--allow-unpushed` to skip the safety stop).
   - Because it uses a plain "quoted name" match, a flag name quoted in a comment counts as a reference.
 - **Where it shows up in Flagsmith:** the dashboard (checked on self-hosted 2.295.2) shows a code-reference badge next to each flag on the Features list. In the demo project, `enable_express_checkout` shows **1** and `checkout_cta_variant` shows an orange **0**. The 0 is real: the demo store's only use of that flag is the deliberate typo `checkout_cta_varient`, so the scan finds no reference to the real name. Fixing the typo and pushing references again turns it into 1.
@@ -152,7 +156,7 @@ Live proof in [PR #1](https://github.com/abhishekck31/flaglens/pull/1): [failing
 
 ### 1. TypeScript / React / Python SDK detection
 
-FlagLens matches `hasFeature`, `isFeatureEnabled`, `getValue`, `getFeatureValue`, `getFlag`, and `useFlags([...])` out of the box, and any custom function via `flaglens.callPatterns`:
+Flagwise matches `hasFeature`, `isFeatureEnabled`, `getValue`, `getFeatureValue`, `getFlag`, and `useFlags([...])` out of the box, and any custom function via `flaglens.callPatterns`:
 
 ```ts
 // TypeScript / Next.js (apps/demo-store)
@@ -179,7 +183,7 @@ if flags.is_feature_enabled("new_billing_flow"):
 
 ### 2. Dead-flag cleanup (`Remove flag (keep enabled path)`)
 
-When a flag is **ON in every environment** (shown under **Flag Health → Fully rolled out**), FlagLens uses the TypeScript compiler API to preview and rewrite the three safe shapes (leaving any non-trivial usage untouched and listing `file:line` for manual review):
+When a flag is **ON in every environment** (shown under **Flag Health → Fully rolled out**), Flagwise uses the TypeScript compiler API to preview and rewrite the three safe shapes (leaving any non-trivial usage untouched and listing `file:line` for manual review):
 
 ```tsx
 // 1) Branching statement: if (hasFeature("x")) { A } else { B } → A
@@ -203,7 +207,7 @@ renderButton(ctaLabel);
 renderButton("Complete Order Now ->");
 ```
 
-After applying the diff preview, FlagLens offers to archive the flag in Flagsmith (with confirmation).
+After applying the diff preview, Flagwise offers to archive the flag in Flagsmith (with confirmation).
 
 ## License
 

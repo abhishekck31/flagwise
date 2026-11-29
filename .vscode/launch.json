@@ -1,10 +1,10 @@
 {
-  // F5 = build FlagLens and open a new VS Code window with it loaded,
+  // F5 = build Flagwise and open a new VS Code window with it loaded,
   // pointed at the demo store so there is real flag usage to look at.
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run FlagLens",
+      "name": "Run Flagwise",
       "type": "extensionHost",
       "request": "launch",
       "args": [

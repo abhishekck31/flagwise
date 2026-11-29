@@ -1,6 +1,6 @@
-name: FlagLens check
-description: Fail when code uses Flagsmith flag keys that don't exist (typos, deleted flags), with "did you mean" suggestions.
-author: FlagLens
+name: Flagwise check
+description: Flagwise — find dead feature flags, remove them safely, and fail CI when code uses missing Flagsmith flag keys.
+author: Flagwise
 
 inputs:
   api-key:

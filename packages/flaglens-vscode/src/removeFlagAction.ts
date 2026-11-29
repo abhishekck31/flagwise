@@ -63,12 +63,12 @@ export async function removeFlagCommand(
   const snapshot = store.current;
   const folder = vscode.workspace.workspaceFolders?.[0];
   if (!snapshot || !folder) {
-    void vscode.window.showErrorMessage("FlagLens: connect to Flagsmith and open a folder first.");
+    void vscode.window.showErrorMessage("Flagwise: connect to Flagsmith and open a folder first.");
     return;
   }
   // The code action may be stale (someone toggled the flag since), so check again.
   if (!isFullyRolledOut(name, snapshot.environments, snapshot.featuresByEnvironment)) {
-    void vscode.window.showWarningMessage(`FlagLens: "${name}" is not on in every environment, so it can't be removed safely.`);
+    void vscode.window.showWarningMessage(`Flagwise: "${name}" is not on in every environment, so it can't be removed safely.`);
     return;
   }
   const value = sharedValue(name, snapshot.environments, snapshot.featuresByEnvironment);
@@ -121,8 +121,8 @@ export async function removeFlagCommand(
     reportManual(output, manual, "");
     void vscode.window.showWarningMessage(
       manual.length > 0
-        ? `FlagLens: no supported shapes for "${name}". Manual cleanup needed: ${shortList(manual)}`
-        : `FlagLens: "${name}" isn't used in any tracked file of this folder.`,
+        ? `Flagwise: no supported shapes for "${name}". Manual cleanup needed: ${shortList(manual)}`
+        : `Flagwise: "${name}" isn't used in any tracked file of this folder.`,
     );
     if (manual.length > 0) output.show(true);
     if (manual.length === 0) await offerArchive(name, snapshot, store, getClient, 0);
@@ -139,7 +139,7 @@ export async function removeFlagCommand(
   reportManual(output, manual, " (line numbers after the rewrite)");
   if (manual.length > 0) {
     output.show(true);
-    void vscode.window.showWarningMessage(`FlagLens: manual cleanup needed: ${shortList(manual)}`);
+    void vscode.window.showWarningMessage(`Flagwise: manual cleanup needed: ${shortList(manual)}`);
   }
   await offerArchive(name, snapshot, store, getClient, manual.length);
 }
@@ -152,7 +152,7 @@ function reportManual(output: vscode.OutputChannel, manual: ManualItem[], note: 
 
 function shortList(manual: ManualItem[]): string {
   const shown = manual.slice(0, 3).map((m) => `${m.file}:${m.line}`).join(", ");
-  return manual.length > 3 ? `${shown} and ${manual.length - 3} more (see Output → FlagLens)` : shown;
+  return manual.length > 3 ? `${shown} and ${manual.length - 3} more (see Output → Flagwise)` : shown;
 }
 
 /** Asks (modal) before archiving: archiving affects every environment, Production included. */
@@ -177,8 +177,8 @@ async function offerArchive(
   try {
     await client.archiveFeature(snapshot.project.id, feature.id);
     await store.reload();
-    void vscode.window.showInformationMessage(`FlagLens: archived "${name}" in Flagsmith.`);
+    void vscode.window.showInformationMessage(`Flagwise: archived "${name}" in Flagsmith.`);
   } catch (err) {
-    void vscode.window.showErrorMessage(`FlagLens: archiving failed: ${err instanceof Error ? err.message : String(err)}`);
+    void vscode.window.showErrorMessage(`Flagwise: archiving failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
