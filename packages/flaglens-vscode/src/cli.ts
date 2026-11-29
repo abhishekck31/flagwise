@@ -19,6 +19,7 @@ import { DEFAULT_EXCLUDE_GLOBS } from "./codeReferences.ts";
 import { DEFAULT_CALL_PATTERNS } from "./flagScanner.ts";
 import { FlagsmithClient } from "./flagsmithClient.ts";
 import { getRepoRoot } from "./git.ts";
+import { formatPrReportMarkdown, runPrReport } from "./prReport.ts";
 import { formatSummary, scanAndPush } from "./pushReferences.ts";
 
 const USAGE = `Usage: flaglens <check|push|cleanup> [options]
@@ -26,6 +27,9 @@ const USAGE = `Usage: flaglens <check|push|cleanup> [options]
 check   Exit 1 if code uses flag keys that don't exist in Flagsmith
   --json                 print JSON instead of text
   --markdown-file <f>    also write a Markdown report (for PR comments)
+  --pr-report-file <f>   also write a "Flagwise Flag Report" PR comment Markdown
+  --changed-files <f>    newline-separated PR changed files (for Production-off checks)
+  --dashboard-url <url>  Flagsmith dashboard base URL (default: derived from API URL)
   --json-file <f>        also write the JSON result to a file
 push    Upload code references to Flagsmith
   --allow-unpushed       push even if HEAD isn't on the remote / tree is dirty
@@ -76,12 +80,14 @@ async function main(): Promise<number> {
     options: {
       json: { type: "boolean", default: false },
       "markdown-file": { type: "string" },
+      "pr-report-file": { type: "string" },
+      "changed-files": { type: "string" },
+      "dashboard-url": { type: "string" },
       "json-file": { type: "string" },
       "allow-unpushed": { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: true },
       "no-dry-run": { type: "boolean", default: false },
       "verify-command": { type: "string" },
-      "dashboard-url": { type: "string" },
       project: { type: "string" },
       path: { type: "string" },
       exclude: { type: "string", multiple: true },
@@ -112,6 +118,25 @@ async function main(): Promise<number> {
     const result = await runCheck({ client, projectId, cwd, excludeGlobs, callPatterns });
     if (values["markdown-file"]) await writeFile(values["markdown-file"], formatMarkdown(result) + "\n");
     if (values["json-file"]) await writeFile(values["json-file"], JSON.stringify(result, null, 2) + "\n");
+    if (values["pr-report-file"]) {
+      let changedFiles: string[] = [];
+      if (values["changed-files"]) {
+        const rawChanged = await readFile(values["changed-files"], "utf8");
+        changedFiles = rawChanged.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      }
+      const prReport = await runPrReport({
+        client,
+        projectId,
+        cwd,
+        excludeGlobs,
+        callPatterns,
+        changedFiles,
+        apiUrl,
+        dashboardUrl: values["dashboard-url"] ?? process.env.FLAGLENS_DASHBOARD_URL,
+        checkResult: result,
+      });
+      await writeFile(values["pr-report-file"], formatPrReportMarkdown(prReport) + "\n");
+    }
     if (values.json) {
       console.log(JSON.stringify(result, null, 2));
     } else {
