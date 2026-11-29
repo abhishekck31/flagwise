@@ -9,9 +9,13 @@
     "build:demo": "npm --prefix apps/demo-store run build",
     "build": "npm --prefix packages/flaglens-vscode run build",
     "test": "npm --prefix packages/flaglens-vscode test",
+    "test:e2e": "playwright test",
     "typecheck": "npm --prefix packages/flaglens-vscode run typecheck",
     "package": "npm --prefix packages/flaglens-vscode run package",
     "check": "node packages/flaglens-vscode/src/cli.ts check"
   },
-  "description": "FlagLens: a VS Code extension for self-hosted Flagsmith"
+  "description": "FlagLens: a VS Code extension for self-hosted Flagsmith",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
 }

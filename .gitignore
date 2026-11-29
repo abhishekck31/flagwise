@@ -11,3 +11,6 @@ out/
 *.vsix
 .vscode-test/
 *.tsbuildinfo
+playwright-report/
+test-results/
+debug.log

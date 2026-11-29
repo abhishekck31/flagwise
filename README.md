@@ -99,6 +99,14 @@ npm --prefix packages/flaglens-vscode install
 npm run package   # writes packages/flaglens-vscode/flaglens-<version>.vsix
 ```
 
+### E2E tests
+
+Run the Playwright suite (`e2e/` — demo store rendering, `npm run check` typo detection, and optional Flagsmith dashboard code-reference check when `FLAGSMITH_ADMIN_EMAIL` / `FLAGSMITH_ADMIN_PASSWORD` are set):
+
+```bash
+npm run test:e2e
+```
+
 ## How FlagLens complements the official code-references scanner
 
 Flagsmith ships an official scanner, the [`Flagsmith/ci`](https://github.com/Flagsmith/ci) GitHub Action. It keeps the dashboard's Code References up to date from CI on every push to `main`. FlagLens works alongside it, in the editor before you commit:
