@@ -4,7 +4,7 @@
 # job starts its OWN throwaway Flagsmith (same pinned compose file), seeds the demo flags and
 # checks against that. In your project, skip the first three steps and pass your instance:
 #
-#   - uses: abhishekck31/flaglens/.github/actions/flaglens-check@main
+#   - uses: abhishekck31/flagwise/.github/actions/flaglens-check@main
 #     with:
 #       api-url: https://flagsmith.internal.example.com/api/v1/
 #       api-key: ${{ secrets.FLAGSMITH_ORG_API_KEY }}

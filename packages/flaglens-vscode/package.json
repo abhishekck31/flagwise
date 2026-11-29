@@ -8,12 +8,12 @@
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/abhishekck31/flaglens",
+    "url": "https://github.com/abhishekck31/flagwise",
     "directory": "packages/flaglens-vscode"
   },
-  "homepage": "https://github.com/abhishekck31/flaglens#readme",
+  "homepage": "https://github.com/abhishekck31/flagwise#readme",
   "bugs": {
-    "url": "https://github.com/abhishekck31/flaglens/issues"
+    "url": "https://github.com/abhishekck31/flagwise/issues"
   },
   "keywords": [
     "flagsmith",

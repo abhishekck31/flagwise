@@ -4,8 +4,8 @@
 
 *Formerly FlagLens; technical identifiers remain `flaglens`.*
 
-[![Flagwise CI](https://github.com/abhishekck31/flaglens/actions/workflows/ci.yml/badge.svg)](https://github.com/abhishekck31/flaglens/actions/workflows/ci.yml)
-[![Flagwise Release](https://img.shields.io/github/v/release/abhishekck31/flaglens)](https://github.com/abhishekck31/flaglens/releases/latest)
+[![Flagwise CI](https://github.com/abhishekck31/flagwise/actions/workflows/ci.yml/badge.svg)](https://github.com/abhishekck31/flagwise/actions/workflows/ci.yml)
+[![Flagwise Release](https://img.shields.io/github/v/release/abhishekck31/flagwise)](https://github.com/abhishekck31/flagwise/releases/latest)
 [![Flagwise on Open VSX](https://img.shields.io/open-vsx/v/Togglewars/flaglens)](https://open-vsx.org/extension/Togglewars/flaglens)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -54,8 +54,8 @@ Prerequisites: Docker Desktop (running), Node.js 22+, git, and VS Code 1.90+ wit
 
 1. **Clone and start self-hosted Flagsmith** (Postgres, API, task processor; image pinned to `2.295.2`):
    ```bash
-   git clone https://github.com/abhishekck31/flaglens.git
-   cd flaglens
+   git clone https://github.com/abhishekck31/flagwise.git
+   cd flagwise
    npm run up
    ```
    Wait for `Flagsmith ready at http://localhost:8000`. The first start pulls images and runs database migrations, so it can take a few minutes.
@@ -76,9 +76,9 @@ Prerequisites: Docker Desktop (running), Node.js 22+, git, and VS Code 1.90+ wit
    The seed creates a `Toggle Wars` project with `Development` and `Production` environments and two flags
    (`checkout_cta_variant`, `enable_express_checkout`), and writes `apps/demo-store/.env.local`.
 
-4. **Install the extension** from [Open VSX](https://open-vsx.org/extension/Togglewars/flaglens) (search **`Togglewars.flaglens`** in Cursor, Antigravity, or VSCodium) or the [latest GitHub release](https://github.com/abhishekck31/flaglens/releases/latest):
+4. **Install the extension** from [Open VSX](https://open-vsx.org/extension/Togglewars/flaglens) (search **`Togglewars.flaglens`** in Cursor, Antigravity, or VSCodium) or the [latest GitHub release](https://github.com/abhishekck31/flagwise/releases/latest):
    ```bash
-   curl -LO https://github.com/abhishekck31/flaglens/releases/latest/download/flaglens-0.3.1.vsix
+   curl -LO https://github.com/abhishekck31/flagwise/releases/latest/download/flaglens-0.3.1.vsix
    code --install-extension flaglens-0.3.1.vsix
    ```
    On Windows PowerShell, type `curl.exe` instead of `curl`. Or download the file in your browser and use
@@ -143,14 +143,14 @@ It scans git-tracked files and reads `flaglens.exclude`, `flaglens.callPatterns`
 Because this demo's Flagsmith runs on a laptop, that workflow starts a throwaway Flagsmith on the runner and seeds it; with your own instance, pass `api-url` and an `api-key` secret instead:
 
 ```yaml
-- uses: abhishekck31/flaglens/.github/actions/flaglens-check@main
+- uses: abhishekck31/flagwise/.github/actions/flaglens-check@main
   with:
     api-url: https://flagsmith.example.com/api/v1/
     api-key: ${{ secrets.FLAGSMITH_ORG_API_KEY }}
 ```
 
 Note: in this repo the demo store keeps its intentional typo, so the check fails on every PR to `main` by design.
-Live proof in [PR #1](https://github.com/abhishekck31/flaglens/pull/1): [failing check on the typo](https://github.com/abhishekck31/flaglens/actions/runs/46024569377) → [passing check after fixing it](https://github.com/abhishekck31/flaglens/actions/runs/46024901000).
+Live proof in [PR #1](https://github.com/abhishekck31/flagwise/pull/1): [failing check on the typo](https://github.com/abhishekck31/flagwise/actions/runs/46024569377) → [passing check after fixing it](https://github.com/abhishekck31/flagwise/actions/runs/46024901000).
 
 ## Examples across SDKs & cleanup
 
