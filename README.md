@@ -173,7 +173,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: abhishekck31/flaglens/.github/actions/flaglens-check@main
+      - uses: abhishekck31/flagwise/.github/actions/flaglens-check@main
         with:
           mode: cleanup
           dry-run: "false"

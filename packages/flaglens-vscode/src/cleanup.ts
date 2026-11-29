@@ -267,7 +267,7 @@ export function evaluateCleanup(input: EvaluateCleanupInput): Omit<CleanupEvalua
 }
 
 export function formatCleanupReportMarkdown(evaluation: CleanupEvaluation): string {
-  const lines = [CLEANUP_PR_MARKER, "### FlagLens Flag Cleanup Report"];
+  const lines = [CLEANUP_PR_MARKER, "### Flagwise Flag Cleanup Report"];
   const items = evaluation.dryRun
     ? evaluation.removable.map((r) => ({
         name: r.name,

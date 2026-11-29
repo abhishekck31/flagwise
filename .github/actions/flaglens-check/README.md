@@ -1,6 +1,6 @@
-# FlagLens GitHub Action
+# Flagwise GitHub Action
 
-Composite action backing FlagLens CI checks and automated flag cleanup. Runs directly via Node 24's TypeScript type-stripping with no build step.
+Composite action backing Flagwise CI checks and automated flag cleanup. Runs directly via Node 24's TypeScript type-stripping with no build step.
 
 ## Modes
 

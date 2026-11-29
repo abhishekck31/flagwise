@@ -1,6 +1,6 @@
-name: FlagLens check
+name: Flagwise check
 description: Validate Flagsmith flag keys or clean up rolled-out flags via AST codemod.
-author: FlagLens
+author: Flagwise
 
 inputs:
   api-key:

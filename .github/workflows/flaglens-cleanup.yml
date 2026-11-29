@@ -2,7 +2,7 @@
 # Defaults to dry-run on schedule unless manually triggered with dry-run=false,
 # or change `dry-run: "false"` once you want automated PRs on a schedule.
 
-name: FlagLens cleanup
+name: Flagwise cleanup
 
 on:
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
       # Install dependencies if your verify-command runs project tooling (e.g. tsc).
       - run: npm ci --prefix packages/flaglens-vscode
 
-      - name: FlagLens cleanup
+      - name: Flagwise cleanup
         uses: ./.github/actions/flaglens-check
         with:
           mode: cleanup
