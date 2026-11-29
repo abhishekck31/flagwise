@@ -1,5 +1,5 @@
 name: Flagwise check
-description: Flagwise — find dead feature flags, remove them safely, and fail CI when code uses missing Flagsmith flag keys.
+description: Fail when code uses Flagsmith flag keys that don't exist (typos, deleted flags), and post a Flagwise Flag Report comment on PRs.
 author: Flagwise
 
 inputs:
@@ -9,6 +9,9 @@ inputs:
   api-url:
     description: Your Flagsmith API, reachable from the runner.
     default: http://localhost:8000/api/v1/
+  dashboard-url:
+    description: Optional Flagsmith dashboard base URL (defaults to api-url without /api/v1).
+    default: ""
   project:
     description: Flagsmith project id. Empty = .vscode/settings.json flaglens.projectId, else the first project.
     default: ""
@@ -18,16 +21,25 @@ inputs:
   fail-on-missing:
     description: Fail the step when missing keys are found.
     default: "true"
+  comment-on-pr:
+    description: Post or update the "Flagwise Flag Report" PR comment on pull_request events.
+    default: "true"
+  github-token:
+    description: GitHub token with pull-requests:write permission (defaults to github.token).
+    default: ${{ github.token }}
 
 outputs:
   missing-count:
     description: Number of missing flag keys found.
     value: ${{ steps.check.outputs.missing-count }}
   report-file:
-    description: Markdown report (for a PR comment).
+    description: Markdown report for missing-flag check.
     value: ${{ steps.check.outputs.report-file }}
+  pr-report-file:
+    description: Markdown report for the "Flagwise Flag Report" PR comment.
+    value: ${{ steps.check.outputs.pr-report-file }}
   json-file:
-    description: The same result as JSON.
+    description: The check result as JSON.
     value: ${{ steps.check.outputs.json-file }}
 
 runs:
@@ -44,14 +56,28 @@ runs:
       env:
         FLAGLENS_API_KEY: ${{ inputs.api-key }}
         FLAGLENS_API_URL: ${{ inputs.api-url }}
+        FLAGLENS_DASHBOARD_URL: ${{ inputs.dashboard-url }}
         PROJECT: ${{ inputs.project }}
         FAIL_ON_MISSING: ${{ inputs.fail-on-missing }}
+        EVENT_NAME: ${{ github.event_name }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
         CLI: ${{ github.action_path }}/../../../packages/flaglens-vscode/src/cli.ts
       run: |
         report="$RUNNER_TEMP/flaglens-report.md"
+        pr_report="$RUNNER_TEMP/flaglens-pr-report.md"
         json="$RUNNER_TEMP/flaglens-report.json"
-        args=(check --markdown-file "$report" --json-file "$json")
+        changed="$RUNNER_TEMP/flaglens-changed-files.txt"
+
+        args=(check --markdown-file "$report" --pr-report-file "$pr_report" --json-file "$json")
         if [ -n "$PROJECT" ]; then args+=(--project "$PROJECT"); fi
+
+        if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" >/dev/null 2>&1 || true
+          fi
+          git diff --name-only "$BASE_SHA" HEAD > "$changed" 2>/dev/null || : > "$changed"
+          args+=(--changed-files "$changed")
+        fi
 
         # Exit codes: 0 = OK, 1 = missing keys, 2 = config/network error.
         set +e
@@ -63,10 +89,78 @@ runs:
           count=$(node -e 'console.log(require(process.argv[1]).findings.length)' "$json")
           echo "missing-count=$count" >> "$GITHUB_OUTPUT"
           echo "report-file=$report" >> "$GITHUB_OUTPUT"
+          echo "pr-report-file=$pr_report" >> "$GITHUB_OUTPUT"
           echo "json-file=$json" >> "$GITHUB_OUTPUT"
-          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$pr_report" ]; then
+            cat "$pr_report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          fi
         fi
 
         if [ "$code" -eq 2 ]; then exit 2; fi
         if [ "$code" -eq 1 ] && [ "$FAIL_ON_MISSING" = "true" ]; then exit 1; fi
         exit 0
+
+    - name: Post or update Flagwise Flag Report PR comment
+      if: always() && github.event_name == 'pull_request' && inputs.comment-on-pr == 'true' && steps.check.outputs.pr-report-file != ''
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_REPORT_FILE: ${{ steps.check.outputs.pr-report-file }}
+      run: |
+        node - <<'EOF'
+        const fs = require("node:fs");
+        const token = process.env.GITHUB_TOKEN;
+        const repo = process.env.GITHUB_REPOSITORY;
+        const pr = process.env.PR_NUMBER;
+        const body = fs.readFileSync(process.env.PR_REPORT_FILE, "utf8");
+        const marker = "<!-- flaglens-report -->";
+        const base = process.env.GITHUB_API_URL || "https://api.github.com";
+
+        async function gh(path, init = {}) {
+          const res = await fetch(`${base}${path}`, {
+            ...init,
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github+json",
+              "User-Agent": "flaglens-check-action",
+              "Content-Type": "application/json",
+              ...(init.headers || {}),
+            },
+          });
+          if (!res.ok) {
+            const text = await res.text().catch(() => "");
+            throw new Error(`GitHub API ${res.status}: ${text.slice(0, 200)}`);
+          }
+          return res.json();
+        }
+
+        (async () => {
+          let existingId = null;
+          for (let page = 1; page <= 10; page++) {
+            const comments = await gh(`/repos/${repo}/issues/${pr}/comments?per_page=100&page=${page}`);
+            if (!Array.isArray(comments) || comments.length === 0) break;
+            const match = comments.find((c) => typeof c.body === "string" && c.body.startsWith(marker));
+            if (match) existingId = match.id;
+            if (comments.length < 100) break;
+          }
+
+          if (existingId) {
+            await gh(`/repos/${repo}/issues/comments/${existingId}`, {
+              method: "PATCH",
+              body: JSON.stringify({ body }),
+            });
+          } else {
+            await gh(`/repos/${repo}/issues/${pr}/comments`, {
+              method: "POST",
+              body: JSON.stringify({ body }),
+            });
+          }
+        })().catch((err) => {
+          console.error(err instanceof Error ? err.message : String(err));
+          process.exit(1);
+        });
+        EOF
