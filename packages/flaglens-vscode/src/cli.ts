@@ -1,8 +1,9 @@
 // FlagLens command line: `check` and `push`. No `vscode` import; runs with Node 22.18+ directly from
 // this .ts file (Node strips the types), so it needs no build step or npm install.
 //
-//   node packages/flaglens-vscode/src/cli.ts check [--json] [--markdown-file f] [--json-file f]
-//   node packages/flaglens-vscode/src/cli.ts push  [--allow-unpushed]
+//   node packages/flaglens-vscode/src/cli.ts check   [--json] [--markdown-file f] [--json-file f]
+//   node packages/flaglens-vscode/src/cli.ts push    [--allow-unpushed]
+//   node packages/flaglens-vscode/src/cli.ts cleanup [--dry-run] [--verify-command cmd] [--markdown-file f] [--json-file f]
 //
 // Env: FLAGLENS_API_KEY (Organisation API key, required), FLAGLENS_API_URL (default localhost).
 // Settings: reads `flaglens.*` from <repo>/.vscode/settings.json if present, so CI and the editor
@@ -13,13 +14,14 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { formatGitHubAnnotations, formatMarkdown, formatText, runCheck } from "./check.ts";
+import { formatCleanupReportMarkdown, runCleanup } from "./cleanup.ts";
 import { DEFAULT_EXCLUDE_GLOBS } from "./codeReferences.ts";
 import { DEFAULT_CALL_PATTERNS } from "./flagScanner.ts";
 import { FlagsmithClient } from "./flagsmithClient.ts";
 import { getRepoRoot } from "./git.ts";
 import { formatSummary, scanAndPush } from "./pushReferences.ts";
 
-const USAGE = `Usage: flaglens <check|push> [options]
+const USAGE = `Usage: flaglens <check|push|cleanup> [options]
 
 check   Exit 1 if code uses flag keys that don't exist in Flagsmith
   --json                 print JSON instead of text
@@ -27,6 +29,12 @@ check   Exit 1 if code uses flag keys that don't exist in Flagsmith
   --json-file <f>        also write the JSON result to a file
 push    Upload code references to Flagsmith
   --allow-unpushed       push even if HEAD isn't on the remote / tree is dirty
+cleanup Remove fully rolled-out flags using the AST codemod (never writes to Flagsmith)
+  --dry-run              report only without editing files (pass --no-dry-run to apply)
+  --verify-command <cmd> verification command after each flag removal (default: tsc --noEmit)
+  --dashboard-url <url>  Flagsmith dashboard base URL (default: derived from API URL)
+  --markdown-file <f>    write the cleanup Markdown report to a file
+  --json-file <f>        write the cleanup JSON result to a file
 
 Common:
   --project <id>         Flagsmith project id (default: first project)
@@ -70,6 +78,10 @@ async function main(): Promise<number> {
       "markdown-file": { type: "string" },
       "json-file": { type: "string" },
       "allow-unpushed": { type: "boolean", default: false },
+      "dry-run": { type: "boolean", default: true },
+      "no-dry-run": { type: "boolean", default: false },
+      "verify-command": { type: "string" },
+      "dashboard-url": { type: "string" },
       project: { type: "string" },
       path: { type: "string" },
       exclude: { type: "string", multiple: true },
@@ -78,7 +90,7 @@ async function main(): Promise<number> {
     },
   });
   const command = positionals[0];
-  if (values.help || (command !== "check" && command !== "push")) {
+  if (values.help || (command !== "check" && command !== "push" && command !== "cleanup")) {
     console.log(USAGE);
     return values.help ? 0 : 2;
   }
@@ -90,7 +102,8 @@ async function main(): Promise<number> {
   }
   const cwd = path.resolve(values.path ?? process.cwd());
   const settings = await readRepoSettings(cwd);
-  const client = new FlagsmithClient(process.env.FLAGLENS_API_URL ?? "http://localhost:8000/api/v1/", apiKey);
+  const apiUrl = process.env.FLAGLENS_API_URL ?? "http://localhost:8000/api/v1/";
+  const client = new FlagsmithClient(apiUrl, apiKey);
   const projectId = values.project ? Number(values.project) : settings.projectId;
   const excludeGlobs = values.exclude ?? settings.exclude ?? DEFAULT_EXCLUDE_GLOBS;
   const callPatterns = values["call-pattern"] ?? settings.callPatterns ?? DEFAULT_CALL_PATTERNS;
@@ -107,6 +120,25 @@ async function main(): Promise<number> {
       if (process.env.GITHUB_ACTIONS === "true" && result.findings.length > 0) console.log(formatGitHubAnnotations(result));
     }
     return result.findings.length > 0 ? 1 : 0;
+  }
+
+  if (command === "cleanup") {
+    const dryRun = values["no-dry-run"] ? false : values["dry-run"];
+    const evaluation = await runCleanup({
+      client,
+      projectId,
+      cwd,
+      excludeGlobs,
+      apiUrl,
+      dashboardUrl: values["dashboard-url"] ?? process.env.FLAGLENS_DASHBOARD_URL,
+      dryRun,
+      verifyCommand: values["verify-command"],
+    });
+    const md = formatCleanupReportMarkdown(evaluation);
+    if (values["markdown-file"]) await writeFile(values["markdown-file"], md + "\n");
+    if (values["json-file"]) await writeFile(values["json-file"], JSON.stringify(evaluation, null, 2) + "\n");
+    console.log(values.json ? JSON.stringify(evaluation, null, 2) : md);
+    return 0;
   }
 
   // push

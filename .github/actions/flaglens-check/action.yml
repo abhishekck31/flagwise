@@ -1,5 +1,5 @@
 name: FlagLens check
-description: Fail when code uses Flagsmith flag keys that don't exist (typos, deleted flags), with "did you mean" suggestions.
+description: Validate Flagsmith flag keys or clean up rolled-out flags via AST codemod.
 author: FlagLens
 
 inputs:
@@ -16,19 +16,43 @@ inputs:
     description: Folder to scan (tracked files under it).
     default: .
   fail-on-missing:
-    description: Fail the step when missing keys are found.
+    description: Fail the step when missing keys are found (mode=check).
     default: "true"
+  mode:
+    description: Action mode: "check" (default) or "cleanup".
+    default: "check"
+  dry-run:
+    description: In cleanup mode, report only without modifying files or opening a PR.
+    default: "true"
+  verify-command:
+    description: In cleanup mode, verification command run after each flag removal (default auto-detects tsc --noEmit / npm run typecheck).
+    default: ""
+  dashboard-url:
+    description: Flagsmith dashboard base URL (default derived from api-url).
+    default: ""
+  github-token:
+    description: GitHub token used to push the cleanup branch and open/update the PR (requires contents:write and pull-requests:write).
+    default: ${{ github.token }}
 
 outputs:
   missing-count:
-    description: Number of missing flag keys found.
+    description: Number of missing flag keys found (mode=check).
     value: ${{ steps.check.outputs.missing-count }}
+  removed-count:
+    description: Number of rolled-out flags removed (mode=cleanup).
+    value: ${{ steps.cleanup.outputs.removed-count }}
+  pr-number:
+    description: Pull request number created or updated (mode=cleanup, dry-run=false).
+    value: ${{ steps.cleanup.outputs.pr-number }}
+  pr-url:
+    description: Pull request URL created or updated (mode=cleanup, dry-run=false).
+    value: ${{ steps.cleanup.outputs.pr-url }}
   report-file:
-    description: Markdown report (for a PR comment).
-    value: ${{ steps.check.outputs.report-file }}
+    description: Markdown report file path.
+    value: ${{ steps.check.outputs.report-file || steps.cleanup.outputs.report-file }}
   json-file:
-    description: The same result as JSON.
-    value: ${{ steps.check.outputs.json-file }}
+    description: JSON output file path.
+    value: ${{ steps.check.outputs.json-file || steps.cleanup.outputs.json-file }}
 
 runs:
   using: composite
@@ -39,6 +63,7 @@ runs:
         node-version: 24
 
     - id: check
+      if: inputs.mode == 'check' || inputs.mode == ''
       shell: bash
       working-directory: ${{ inputs.path }}
       env:
@@ -70,3 +95,76 @@ runs:
         if [ "$code" -eq 2 ]; then exit 2; fi
         if [ "$code" -eq 1 ] && [ "$FAIL_ON_MISSING" = "true" ]; then exit 1; fi
         exit 0
+
+    - id: cleanup
+      if: inputs.mode == 'cleanup'
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      env:
+        FLAGLENS_API_KEY: ${{ inputs.api-key }}
+        FLAGLENS_API_URL: ${{ inputs.api-url }}
+        FLAGLENS_DASHBOARD_URL: ${{ inputs.dashboard-url }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        PROJECT: ${{ inputs.project }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        VERIFY_COMMAND: ${{ inputs.verify-command }}
+        BASE_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
+        CLI: ${{ github.action_path }}/../../../packages/flaglens-vscode/src/cli.ts
+        PR_CLI: ${{ github.action_path }}/../../../packages/flaglens-vscode/src/cleanupPr.ts
+      run: |
+        report="$RUNNER_TEMP/flaglens-cleanup.md"
+        json="$RUNNER_TEMP/flaglens-cleanup.json"
+        args=(cleanup --markdown-file "$report" --json-file "$json")
+        if [ "$DRY_RUN" = "false" ]; then args+=(--no-dry-run); else args+=(--dry-run); fi
+        if [ -n "$PROJECT" ]; then args+=(--project "$PROJECT"); fi
+        if [ -n "$VERIFY_COMMAND" ]; then args+=(--verify-command "$VERIFY_COMMAND"); fi
+
+        node "$CLI" "${args[@]}"
+
+        removed_count=0
+        if [ -f "$json" ]; then
+          removed_count=$(node -e 'console.log(require(process.argv[1]).removed.length)' "$json")
+          echo "removed-count=$removed_count" >> "$GITHUB_OUTPUT"
+          echo "report-file=$report" >> "$GITHUB_OUTPUT"
+          echo "json-file=$json" >> "$GITHUB_OUTPUT"
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        if [ "$DRY_RUN" != "false" ] || [ "$removed_count" -eq 0 ] || [ -z "$(git status --porcelain)" ]; then
+          exit 0
+        fi
+
+        if [ -z "$GITHUB_TOKEN" ]; then
+          echo "::error::GITHUB_TOKEN is required to open a cleanup PR when dry-run is false."
+          exit 2
+        fi
+
+        base_branch="${BASE_BRANCH:-$(git rev-parse --abbrev-ref HEAD)}"
+        date_str=$(date -u +%F)
+        default_branch="flaglens/cleanup-$date_str"
+
+        existing_json=$(node "$PR_CLI" find --base "$base_branch")
+        target_branch=$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d && d.headRef ? d.headRef : process.argv[2]);' "$existing_json" "$default_branch")
+
+        git checkout -B "$target_branch"
+        if [ -z "$(git config user.name || true)" ]; then git config user.name "flaglens-bot"; fi
+        if [ -z "$(git config user.email || true)" ]; then git config user.email "flaglens-bot@users.noreply.github.com"; fi
+
+        git add -u
+        if git diff --cached --quiet; then
+          exit 0
+        fi
+
+        noun="flags"
+        if [ "$removed_count" -eq 1 ]; then noun="flag"; fi
+        pr_title="chore(flags): remove $removed_count rolled-out $noun ($date_str)"
+        git commit -m "$pr_title"
+        git push --force-with-lease origin "HEAD:refs/heads/$target_branch"
+
+        pr_json=$(node "$PR_CLI" upsert --base "$base_branch" --head "$target_branch" --title "$pr_title" --body-file "$report")
+        pr_number=$(node -e 'console.log(JSON.parse(process.argv[1]).number)' "$pr_json")
+        pr_url=$(node -e 'console.log(JSON.parse(process.argv[1]).url)' "$pr_json")
+        echo "pr-number=$pr_number" >> "$GITHUB_OUTPUT"
+        echo "pr-url=$pr_url" >> "$GITHUB_OUTPUT"
+        echo "" >> "$GITHUB_STEP_SUMMARY"
+        echo "Cleanup PR: [#$pr_number]($pr_url)" >> "$GITHUB_STEP_SUMMARY"

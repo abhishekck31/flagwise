@@ -1,0 +1,45 @@
+# Example: periodically clean up eligible rolled-out flags and open or update one PR.
+# Defaults to dry-run on schedule unless manually triggered with dry-run=false,
+# or change `dry-run: "false"` once you want automated PRs on a schedule.
+
+name: FlagLens cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Report only without modifying files or opening a PR
+        type: choice
+        default: "true"
+        options:
+          - "true"
+          - "false"
+  schedule:
+    - cron: "0 9 * * 1"
+
+permissions:
+  contents: write # push cleanup branch flaglens/cleanup-<date>
+  pull-requests: write # open and update the single cleanup PR
+
+jobs:
+  flaglens-cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Install dependencies if your verify-command runs project tooling (e.g. tsc).
+      - run: npm ci --prefix packages/flaglens-vscode
+
+      - name: FlagLens cleanup
+        uses: ./.github/actions/flaglens-check
+        with:
+          mode: cleanup
+          dry-run: ${{ inputs.dry-run || 'true' }}
+          api-url: ${{ vars.FLAGSMITH_API_URL }}
+          api-key: ${{ secrets.FLAGSMITH_ORG_API_KEY }}
+          verify-command: npm run typecheck
+          github-token: ${{ secrets.GITHUB_TOKEN }}
