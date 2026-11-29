@@ -16,7 +16,7 @@
 ---
 
 ### `0:20–0:50` — Self-Hosted Stack & Connecting Safely
-**On screen:** Terminal showing `docker compose ps` (`2.295.2` on `localhost:8000`), then switch to VS Code / Antigravity → click **Flagwise** activity-bar icon → show the **Flags** sidebar (`ShipFast Labs / FlagLens` → `Development` / `Production`).
+**On screen:** Terminal showing `docker compose ps` (`2.295.2` on `localhost:8000`), then switch to VS Code / Antigravity → click **Flagwise** activity-bar icon → show the **Flags** sidebar (`ShipFast Labs / Flagwise` → `Development` / `Production`).
 
 **Say:**
 > "Flagwise is built specifically around self-hosted Flagsmith. You can spin up the pinned Flagsmith 2.295.2 Docker stack right from the Command Palette with `Start local Flagsmith`, and connect using an Organisation API key stored safely in your OS keychain — never in settings or git."
